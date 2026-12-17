@@ -1,0 +1,52 @@
+{
+  "name": "garageflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GarageFlow — Full-stack workshop operations and automation platform for independent auto and motorcycle repair workshops in Pakistan.",
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "tsx watch --no-warnings=ExperimentalWarning src/server/index.ts",
+    "dev:client": "vite",
+    "build": "tsc --noEmit && vite build && tsc -p tsconfig.server.json",
+    "start": "node --no-warnings=ExperimentalWarning dist/server/index.js",
+    "db:migrate": "tsx --no-warnings=ExperimentalWarning src/server/db/migrate.ts",
+    "db:seed": "tsx --no-warnings=ExperimentalWarning src/server/db/seed.ts",
+    "db:reset-demo": "tsx --no-warnings=ExperimentalWarning src/server/db/seed.ts --reset",
+    "test": "vitest run",
+    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs"
+  },
+  "dependencies": {
+    "@astryxdesign/cli": "^0.7.23",
+    "@astryxdesign/core": "^0.7.23",
+    "@astryxdesign/theme-neutral": "^0.7.23",
+    "@stylexjs/stylex": "^0.19.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "lucide-react": "^1.91.0",
+    "nodemailer": "^10.6.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^7.2.1",
+    "@vitejs/plugin-react": "^5.2.0",
+    "concurrently": "^10.1.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
+  }
+}

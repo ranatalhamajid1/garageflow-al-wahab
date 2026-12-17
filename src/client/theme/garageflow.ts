@@ -1,0 +1,77 @@
+import { defineTheme } from '@astryxdesign/core/theme';
+import { neutralTheme } from '@astryxdesign/theme-neutral';
+
+export const colorModes = ['light'] as const;
+
+export const garageflowTheme = defineTheme({
+  name: 'garageflow',
+  extends: neutralTheme,
+  radius: {
+    base: 4,
+    multiplier: 1,
+  },
+  tokens: {
+    '--color-background-body': '#F6F5F1',
+    '--color-background-surface': '#FFFFFF',
+    '--color-background-card': '#FFFFFF',
+    '--color-background-popover': '#FFFFFF',
+    '--color-background-muted': '#EFECE6',
+    '--color-background-inverted': '#181A1F',
+    '--color-text-primary': '#181A1F',
+    '--color-text-secondary': '#52565E',
+    '--color-text-disabled': '#96948D',
+    '--color-text-accent': '#C44716',
+    '--color-icon-primary': '#181A1F',
+    '--color-icon-secondary': '#52565E',
+    '--color-icon-accent': '#D9531E',
+    '--color-accent': '#D9531E',
+    '--color-accent-muted': '#D9531E1F',
+    '--color-on-accent': '#FFFFFF',
+    '--color-border': '#DFDCD4',
+    '--color-border-emphasized': '#C9C4B8',
+    '--color-border-control': '#8E8B82',
+    '--color-neutral': '#181A1F14',
+    '--color-overlay-hover': '#181A1F0A',
+    '--color-overlay-pressed': '#181A1F14',
+    '--color-info': '#1E5B88',
+    '--color-info-muted': '#E7F0F7',
+    '--color-on-info': '#FFFFFF',
+    '--color-on-info-muted': '#103D5E',
+    '--color-text-info': '#12466E',
+    '--color-success': '#1A6B3C',
+    '--color-success-muted': '#E7F3EC',
+    '--color-on-success': '#FFFFFF',
+    '--color-on-success-muted': '#104928',
+    '--color-text-success': '#13552F',
+    '--color-warning': '#B4690E',
+    '--color-warning-muted': '#FBF2E4',
+    '--color-on-warning': '#FFFFFF',
+    '--color-on-warning-muted': '#6B3B03',
+    '--color-text-warning': '#7D4705',
+    '--color-error': '#B82828',
+    '--color-error-muted': '#FCEAEA',
+    '--color-on-error': '#FFFFFF',
+    '--color-on-error-muted': '#7A1111',
+    '--color-text-error': '#8F1818',
+    '--color-text-red': '#8F1818',
+    '--color-text-blue': '#103D5E',
+    '--color-text-green': '#104928',
+    '--color-text-yellow': '#6B3B03',
+    '--color-data-categorical-orange': '#D9531E',
+    '--color-data-categorical-blue': '#1E5B88',
+    '--color-data-categorical-green': '#1A6B3C',
+    '--color-data-neutral': '#52565E',
+  },
+  components: {
+    section: {
+      'variant:section': {
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'var(--color-border)',
+        borderRadius: 'var(--radius-container)',
+      },
+    },
+  },
+});
+
+export default garageflowTheme;
