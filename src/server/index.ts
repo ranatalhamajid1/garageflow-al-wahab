@@ -6,9 +6,11 @@ import {
   getBackupCheckIntervalMs,
   getDatabasePath,
   isDemoModeAllowed,
+  isHostedDemo,
   isProduction,
 } from './config.js';
 import { NodeSqliteDriver } from './db/driver.js';
+import { createHostedDemo } from './demo/hostedDemo.js';
 import { runMigrations } from './db/migrator.js';
 import { ensureDemoSeeded } from './db/seed.js';
 import { logger } from './logger.js';
@@ -18,6 +20,16 @@ dotenv.config();
 
 async function main() {
   const port = Number.parseInt(process.env.PORT || '4000', 10);
+
+  if (isHostedDemo()) {
+    const demo = await createHostedDemo();
+    const server = demo.app.listen(port, () => logger.info('hosted_demo_started', { port }));
+    const stop = () => server.close(() => { demo.close(); process.exit(0); });
+    process.on('SIGINT', stop);
+    process.on('SIGTERM', stop);
+    return;
+  }
+
   const dbPath = getDatabasePath();
   const intervalMs = getAutomationIntervalMs();
   const backupIntervalMs = getBackupCheckIntervalMs();

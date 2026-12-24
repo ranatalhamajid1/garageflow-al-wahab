@@ -1,40 +1,43 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import { lazy, Suspense, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import {
   BrowserRouter,
   Link as RouterLink,
   Navigate,
   Route,
   Routes,
+  useLocation,
 } from 'react-router';
 import { LinkProvider } from '@astryxdesign/core/Link';
 import { AuthProvider, useAuth } from './lib/auth.js';
 import { UiLanguageProvider } from './lib/i18n.js';
 import { LoadingPanel } from './components/PageHeader.js';
-import { WorkshopLayout } from './components/WorkshopLayout.js';
-import { AppointmentsPage } from './pages/AppointmentsPage.js';
-import { AutomationsPage } from './pages/AutomationsPage.js';
-import { CustomersPage } from './pages/CustomersPage.js';
-import { HelpPage } from './pages/HelpPage.js';
-import { ImportCenterPage } from './pages/ImportCenterPage.js';
-import { InventoryPage } from './pages/InventoryPage.js';
-import { InvoiceDetailPage } from './pages/InvoiceDetailPage.js';
-import { InvoicesPage } from './pages/InvoicesPage.js';
-import { JobCardDetailPage } from './pages/JobCardDetailPage.js';
-import { JobCardsPage } from './pages/JobCardsPage.js';
-import { LoginPage } from './pages/LoginPage.js';
-import { OverviewPage } from './pages/OverviewPage.js';
-import { PilotMonitorPage } from './pages/PilotMonitorPage.js';
-import { PrintInvoicePage } from './pages/PrintInvoicePage.js';
-import { PrintJobCardPage } from './pages/PrintJobCardPage.js';
-import { PublicBookingPage } from './pages/PublicBookingPage.js';
-import { PublicEstimatePage } from './pages/PublicEstimatePage.js';
 import { PublicWorkshopPage } from './pages/PublicWorkshopPage.js';
-import { ReportsPage } from './pages/ReportsPage.js';
-import { ServicesPage } from './pages/ServicesPage.js';
-import { SettingsPage } from './pages/SettingsPage.js';
-import { SetupWizardPage } from './pages/SetupWizardPage.js';
-import { TeamPage } from './pages/TeamPage.js';
-import { VehiclesPage } from './pages/VehiclesPage.js';
+
+// Customers never download the staff pages.
+const WorkshopLayout = lazy(() => import('./components/WorkshopLayout.js').then((m) => ({ default: m.WorkshopLayout })));
+const AppointmentsPage = lazy(() => import('./pages/AppointmentsPage.js').then((m) => ({ default: m.AppointmentsPage })));
+const AutomationsPage = lazy(() => import('./pages/AutomationsPage.js').then((m) => ({ default: m.AutomationsPage })));
+const CustomersPage = lazy(() => import('./pages/CustomersPage.js').then((m) => ({ default: m.CustomersPage })));
+const HelpPage = lazy(() => import('./pages/HelpPage.js').then((m) => ({ default: m.HelpPage })));
+const ImportCenterPage = lazy(() => import('./pages/ImportCenterPage.js').then((m) => ({ default: m.ImportCenterPage })));
+const InventoryPage = lazy(() => import('./pages/InventoryPage.js').then((m) => ({ default: m.InventoryPage })));
+const InvoiceDetailPage = lazy(() => import('./pages/InvoiceDetailPage.js').then((m) => ({ default: m.InvoiceDetailPage })));
+const InvoicesPage = lazy(() => import('./pages/InvoicesPage.js').then((m) => ({ default: m.InvoicesPage })));
+const JobCardDetailPage = lazy(() => import('./pages/JobCardDetailPage.js').then((m) => ({ default: m.JobCardDetailPage })));
+const JobCardsPage = lazy(() => import('./pages/JobCardsPage.js').then((m) => ({ default: m.JobCardsPage })));
+const OverviewPage = lazy(() => import('./pages/OverviewPage.js').then((m) => ({ default: m.OverviewPage })));
+const PilotMonitorPage = lazy(() => import('./pages/PilotMonitorPage.js').then((m) => ({ default: m.PilotMonitorPage })));
+const PrintInvoicePage = lazy(() => import('./pages/PrintInvoicePage.js').then((m) => ({ default: m.PrintInvoicePage })));
+const PrintJobCardPage = lazy(() => import('./pages/PrintJobCardPage.js').then((m) => ({ default: m.PrintJobCardPage })));
+const ReportsPage = lazy(() => import('./pages/ReportsPage.js').then((m) => ({ default: m.ReportsPage })));
+const ServicesPage = lazy(() => import('./pages/ServicesPage.js').then((m) => ({ default: m.ServicesPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage.js').then((m) => ({ default: m.SettingsPage })));
+const SetupWizardPage = lazy(() => import('./pages/SetupWizardPage.js').then((m) => ({ default: m.SetupWizardPage })));
+const TeamPage = lazy(() => import('./pages/TeamPage.js').then((m) => ({ default: m.TeamPage })));
+const VehiclesPage = lazy(() => import('./pages/VehiclesPage.js').then((m) => ({ default: m.VehiclesPage })));
+const LoginPage = lazy(() => import('./pages/LoginPage.js').then((m) => ({ default: m.LoginPage })));
+const PublicBookingPage = lazy(() => import('./pages/PublicBookingPage.js').then((m) => ({ default: m.PublicBookingPage })));
+const PublicEstimatePage = lazy(() => import('./pages/PublicEstimatePage.js').then((m) => ({ default: m.PublicEstimatePage })));
 
 function AstryxRouterLink({
   href,
@@ -58,6 +61,7 @@ function AstryxRouterLink({
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, needsSetup, loading } = useAuth();
+  const { pathname } = useLocation();
   if (loading) {
     return <LoadingPanel label="Checking workshop session..." />;
   }
@@ -65,7 +69,8 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
     return <Navigate to="/setup" replace />;
   }
   if (!user) {
-    return <Navigate to="/login" replace />;
+    // Visitors who open the plain address see the workshop, not the staff door.
+    return <Navigate to={pathname === '/' ? '/workshop' : '/login'} replace />;
   }
   return <>{children}</>;
 }
@@ -76,6 +81,7 @@ export function App() {
       <LinkProvider component={AstryxRouterLink}>
         <AuthProvider>
           <UiLanguageProvider>
+            <Suspense fallback={<LoadingPanel label="Opening" />}>
             <Routes>
             <Route path="/setup" element={<SetupWizardPage />} />
             <Route path="/login" element={<LoginPage />} />
@@ -130,6 +136,7 @@ export function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </UiLanguageProvider>
         </AuthProvider>
       </LinkProvider>

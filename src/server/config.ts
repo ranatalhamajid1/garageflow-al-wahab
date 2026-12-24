@@ -4,7 +4,18 @@ export function isProduction(): boolean {
   return process.env.NODE_ENV === 'production';
 }
 
+/**
+ * A public preview. Every visitor who changes something works in a private copy of the sample
+ * records, and the real database is never opened. See demo/hostedDemo.ts.
+ */
+export function isHostedDemo(): boolean {
+  return process.env.HOSTED_DEMO === 'true';
+}
+
 export function isDemoModeAllowed(): boolean {
+  if (isHostedDemo()) {
+    return true;
+  }
   if (isProduction()) {
     return false;
   }

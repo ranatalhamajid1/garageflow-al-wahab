@@ -1,5 +1,4 @@
-/* Hallmark: GarageFlow industrial workshop theme · custom · light/grotesk/warm-safety-orange */
-/* Critique: Warm concrete ground (#F6F5F1), graphite ink (#181A1F), restrained safety-orange (#D9531E), tabular numbers */
+/* Al Wahab staff pages: sign blue, kerb yellow, shed grey. Colours come from the theme file. */
 
 html,
 body {
@@ -88,7 +87,7 @@ table td a {
 }
 
 .gf-workflow-step[data-state='active'] .gf-workflow-bar {
-  background-color: var(--color-accent);
+  background: repeating-linear-gradient(120deg, var(--color-background-yellow) 0 8px, var(--color-background-inverted) 8px 16px);
   transform-origin: left center;
   animation: gf-flood-sweep 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -157,6 +156,11 @@ table td a {
 }
 
 @media (max-width: 767px) {
+  /* Both links are also in the side menu. */
+  .gf-top-links > :not(:first-child) {
+    display: none !important;
+  }
+
   input:not([type='checkbox']):not([type='radio']):not([type='range']),
   textarea,
   select {
@@ -170,7 +174,7 @@ table td a {
   nav a,
   [role='dialog'] nav a,
   .gf-page-actions a,
-  .gf-particle-header a,
+  .gf-board-header a,
   .gf-flip-scene a,
   [role='listitem'] a,
   table td a {

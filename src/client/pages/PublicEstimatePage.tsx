@@ -5,7 +5,6 @@ import { Button } from '@astryxdesign/core/Button';
 import { Divider } from '@astryxdesign/core/Divider';
 import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
-import { Section } from '@astryxdesign/core/Section';
 import { Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
@@ -13,9 +12,8 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { formatPkr } from '../../shared/money.js';
 import { ApiClientError, api } from '../lib/api.js';
 import { formatKarachiDateTime } from '../lib/format.js';
-import { BrushstrokeRule } from '../components/MotionPrimitives.js';
+import { JobSheet, SignBoard } from '../components/SignBoard.js';
 import { ErrorBanner, LoadingPanel } from '../components/PageHeader.js';
-import { StatusIndicator } from '../components/StatusIndicator.js';
 
 type EstimateLineItem = {
   id: number;
@@ -103,7 +101,7 @@ export function PublicEstimatePage() {
     }
   };
 
-  if (loading) return <LoadingPanel label="Loading repair quotation..." />;
+  if (loading) return <LoadingPanel label="Opening the estimate" />;
   if (error && !data) {
     return (
       <VStack padding={5} maxWidth={720}>
@@ -118,43 +116,24 @@ export function PublicEstimatePage() {
   const canRespond = estimate.status === 'sent' && !isExpired;
 
   return (
-    <VStack padding={4} minHeight="100dvh" hAlign="center" className="gf-grain-reveal">
-      <VStack gap={4} width="100%" maxWidth={780}>
-        <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
-          <HStack gap={2} vAlign="center">
-            {estimate.workshop_logo_url ? (
-              <img
-                src={estimate.workshop_logo_url}
-                alt={estimate.workshop_name}
-                style={{ height: 40, width: 40, objectFit: 'contain', borderRadius: 4 }}
-              />
-            ) : null}
-            <VStack gap={0.5}>
-              <Heading level={1}>{estimate.workshop_name}</Heading>
-              <Text type="supporting" color="secondary">
-                {estimate.workshop_address} · {estimate.workshop_phone}
-              </Text>
-            </VStack>
-          </HStack>
-          <StatusIndicator status={isExpired ? 'overdue' : estimate.status} />
-        </HStack>
-
-        <BrushstrokeRule width={180} />
+    <VStack padding={4} minHeight="100dvh" hAlign="center" className="aw aw-desk">
+      <VStack gap={4} width="100%" maxWidth={820}>
+        <SignBoard name={estimate.workshop_name} size="small" />
 
         {error ? <ErrorBanner message={error} /> : null}
 
         {isExpired ? (
           <Banner
             status="warning"
-            title="Approval Link Expired"
-            description="This repair quotation link has expired. Please call the workshop advisor to issue a refreshed estimate link."
+            title="This link has expired"
+            description="Ask the workshop to send you a new one."
           />
         ) : null}
 
         {estimate.status === 'approved' ? (
           <Banner
             status="success"
-            title={`Estimate ${estimate.estimate_number} Approved`}
+            title={'You approved this work'}
             description={`Approved on ${formatKarachiDateTime(estimate.responded_at)}.${estimate.customer_feedback ? ` Note: ${estimate.customer_feedback}` : ''}`}
           />
         ) : null}
@@ -162,28 +141,31 @@ export function PublicEstimatePage() {
         {estimate.status === 'rejected' ? (
           <Banner
             status="warning"
-            title={`Estimate ${estimate.estimate_number} Declined`}
-            description={`Submitted on ${formatKarachiDateTime(estimate.responded_at)}.${estimate.customer_feedback ? ` Note: ${estimate.customer_feedback}` : ''}`}
+            title={'You turned this down'}
+            description={`Sent on ${formatKarachiDateTime(estimate.responded_at)}.${estimate.customer_feedback ? ` Note: ${estimate.customer_feedback}` : ''}`}
           />
         ) : null}
 
         {estimate.status === 'superseded' ? (
           <Banner
             status="info"
-            title="Estimate Superseded"
-            description="A newer quotation has been prepared for your vehicle. Please contact the workshop advisor for the updated link."
+            title="There is a newer estimate"
+            description="Ask the workshop for the new link."
           />
         ) : null}
 
-        <Section padding={5}>
+        <JobSheet
+          stamp={estimate.status === 'approved' ? 'Approved' : estimate.status === 'rejected' ? 'Declined' : undefined}
+          stampTone={estimate.status === 'rejected' ? 'bad' : 'good'}
+        >
           <VStack gap={3}>
             <HStack hAlign="between" wrap="wrap" gap={2}>
               <VStack gap={0.5}>
                 <Heading level={2}>
-                  Quotation {estimate.estimate_number}
+                  Estimate {estimate.estimate_number}
                 </Heading>
                 <Text type="supporting" color="secondary" hasTabularNumbers>
-                  Job Card: {estimate.job_number} · Customer: {estimate.customer_name}
+                  Job card {estimate.job_number}, for {estimate.customer_name}
                 </Text>
               </VStack>
               <VStack gap={0.5}>
@@ -200,14 +182,14 @@ export function PublicEstimatePage() {
 
             <VStack gap={1}>
               <Text type="label" size="sm" weight="semibold">
-                Reported Concerns &amp; Inspection
+                What you told us
               </Text>
               <Text type="body" size="sm">
                 {estimate.customer_complaints}
               </Text>
               {estimate.inspection_findings ? (
                 <Text type="supporting" color="secondary">
-                  Inspection Findings: {estimate.inspection_findings}
+                  What the mechanic found: {estimate.inspection_findings}
                 </Text>
               ) : null}
             </VStack>
@@ -283,7 +265,7 @@ export function PublicEstimatePage() {
               </HStack>
               <Divider />
               <HStack gap={4}>
-                <Heading level={3}>Grand Total:</Heading>
+                <Heading level={3}>Total</Heading>
                 <Heading level={3}>{formatPkr(estimate.grand_total_paisa)}</Heading>
               </HStack>
             </VStack>
@@ -299,23 +281,23 @@ export function PublicEstimatePage() {
                 <Divider />
                 <VStack gap={3}>
                   <TextArea
-                    label="Comments or Instructions for Workshop"
+                    label="Note for the workshop"
                     isOptional
                     value={feedback}
                     onChange={setFeedback}
-                    placeholder="Optional note (e.g. preferred pickup time or questions)"
+                    placeholder="A question, or when you will collect the car"
                     rows={2}
                   />
                   <HStack gap={2} wrap="wrap">
                     <Button
                       variant="primary"
-                      label={submitting ? 'Submitting...' : 'Approve Estimate'}
+                      label={submitting ? 'Sending' : 'Approve the work'}
                       isLoading={submitting}
                       onClick={() => handleRespond('approved')}
                     />
                     <Button
                       variant="destructive"
-                      label="Reject Estimate"
+                      label="Turn it down"
                       isDisabled={submitting}
                       onClick={() => handleRespond('rejected')}
                     />
@@ -324,7 +306,7 @@ export function PublicEstimatePage() {
               </>
             ) : null}
           </VStack>
-        </Section>
+        </JobSheet>
       </VStack>
     </VStack>
   );

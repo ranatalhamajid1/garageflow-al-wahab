@@ -22,7 +22,7 @@
 13. **Real Workshop Onboarding (`/setup`)** — First-run setup wizard when no workshop exists (or in production builds where demo seeding is disabled) to configure workshop identity, owner credentials, operating hours, and starter catalogs.
 14. **Workshop Operator Guide (`/help`)** — Built-in searchable role guide with interactive flip checklists covering everyday workshop procedures.
 15. **CSV Data Migration & Import Center (`/imports`)** — Owner-only import pipeline for Customers, Vehicles, Spare Parts, and Services with downloadable templates, column mapping, dry-run duplicate/validation checks, explicit confirmation dialog, atomic SQLite commits, and formula-safe CSV exports.
-16. **Al Wahab Public Storefront (`/workshop`, `/site`)** — Customer-facing workshop website displaying live service offerings, capacity, PKT schedule, Google Maps pin, and direct links to `/book`.
+16. **Al Wahab Public Storefront (`/workshop`, `/site`)** — Customer page built around a working drawing of a four-cylinder engine. Pick a fault and the engine shows it, explains it and fills in the booking form. Also has the rate list, hours and Google Maps link.
 17. **Owner Pilot Monitor & Activation Gate (`/pilot`)** — 11-point production go-live gate, 15-point owner verification checklist, all-role in-app pilot feedback & owner triage, parallel manual-register reconciliation log, 13-step real-job workflow tracker, and zero-PII sanitized diagnostics JSON export.
 
 ---
@@ -70,6 +70,7 @@ See [.env.example](.env.example):
 | `APP_URL` | `http://localhost:5173` | Primary browser origin (used in CORS allowlist) |
 | `ALLOWED_ORIGINS` | *(blank)* | Optional comma-separated additional allowed HTTPS origins |
 | `ALLOW_DEMO_MODE` | `true` | Ignored (always false) when `NODE_ENV=production`; set `false` in dev to test `/setup` |
+| `HOSTED_DEMO` | *(blank)* | Set to `true` only for the public preview. The real database is never opened. See [Public preview](#public-preview) |
 | `DATABASE_PATH` | `./data/garageflow.db` | Persistent SQLite database path |
 | `BACKUP_DIR` | `./data/backups` | Directory for timestamped SQLite backups |
 | `SESSION_COOKIE_NAME` | `gf_session` | HTTP-only session cookie name |
@@ -112,7 +113,7 @@ npm run db:reset-demo
 
 ## Demo Workshop Credentials (Development Only)
 
-When running in `development` mode with `ALLOW_DEMO_MODE=true`, the seeded workshop (**Al Wahab Workshop (Demo), Multan**) contains clearly labelled fictional records (`(Demo)`, `@example.invalid`, `@garageflow.demo`) so you can test the entire platform immediately. **Demo accounts, demo seeding, and demo reset are completely disabled when `NODE_ENV=production`.**
+When running in `development` mode with `ALLOW_DEMO_MODE=true`, the seeded workshop (**Al Wahab Workshop (Demo), Multan**) contains clearly labelled fictional records (`(Demo)`, `@example.invalid`, `@garageflow.demo`) so you can test the entire platform immediately. **Demo accounts, demo seeding, and demo reset are completely disabled when `NODE_ENV=production`**, except in the public preview below.
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -126,6 +127,19 @@ When running in `development` mode with `ALLOW_DEMO_MODE=true`, the seeded works
 - Public Workshop Storefront: `/workshop`
 - Public Customer Booking Page: `/book`
 - Sample Customer Estimate Approval Link (dev seed only): `/estimate/demo-approval-alto-2026`
+
+---
+
+## Public preview
+
+`HOSTED_DEMO=true` runs a safe version for showing the project (`src/server/demo/hostedDemo.ts`):
+
+- Reading uses one shared copy of the sample records, which refuses changes.
+- The first change a visitor makes creates a private database for that visitor, found by a random HTTP-only cookie. Other visitors cannot see names or phone numbers typed there.
+- Private copies have a size limit, are kept to 30 at a time, and are deleted after 45 idle minutes and on shutdown.
+- Owner set-up is closed, requests are limited per address, and `DATABASE_PATH` is never read.
+
+The pages say that prices and hours are samples and that bookings do not reach the workshop. The owner still has to confirm the real details, as described in the [business profile](docs/pilot/al-wahab/AL_WAHAB_BUSINESS_PROFILE.md).
 
 ---
 
