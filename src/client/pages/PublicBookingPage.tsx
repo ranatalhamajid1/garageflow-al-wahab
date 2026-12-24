@@ -9,6 +9,7 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { VStack } from '@astryxdesign/core/VStack';
 import { formatPkr } from '../../shared/money.js';
+import { nextOpeningLocal } from '../../shared/time.js';
 import { ApiClientError, api } from '../lib/api.js';
 import { formatKarachiDateTime } from '../lib/format.js';
 import { EngineView } from '../engine/EngineView.js';
@@ -51,15 +52,7 @@ export function PublicBookingPage() {
   const [vehicleSummary, setVehicleSummary] = useState('');
   const [selectedServiceId, setSelectedServiceId] = useState<string>(() => (/^\d+$/.test(params.get('service') ?? '') ? params.get('service')! : ''));
   const [customService, setCustomService] = useState(fault ? 'Find the fault' : '');
-  const [scheduledLocal, setScheduledLocal] = useState(() => {
-    const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    if (d.getDay() === 0) {
-      d.setDate(d.getDate() + 1);
-    }
-    d.setHours(11, 0, 0, 0);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
-  });
+  const [scheduledLocal, setScheduledLocal] = useState('');
   const [notes, setNotes] = useState(fault?.complaint ?? '');
   const [websiteHoneypot, setWebsiteHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -74,7 +67,10 @@ export function PublicBookingPage() {
   useEffect(() => {
     api
       .get<PublicWorkshopResponse>('/api/public/workshop')
-      .then(setInfo)
+      .then((res) => {
+        setInfo(res);
+        if (res.workshop) setScheduledLocal(nextOpeningLocal(res.workshop.operating_hours, res.workshop.weekly_holidays));
+      })
       .catch(() => setError('The booking form did not load fully. Refresh the page and try again.'))
       .finally(() => setLoading(false));
   }, []);

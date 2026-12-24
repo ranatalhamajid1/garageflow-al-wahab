@@ -7,7 +7,7 @@ import { api } from '../lib/api.js';
 import { FaultFinder } from '../components/FaultFinder.js';
 import { ErrorBanner, LoadingPanel } from '../components/PageHeader.js';
 import { Shutter } from '../components/Shutter.js';
-import { JobSheet, Kerb, SignBoard } from '../components/SignBoard.js';
+import { JobSheet, Kerb, SignBoard, plainName } from '../components/SignBoard.js';
 
 interface PublicService {
   id: number;
@@ -100,8 +100,8 @@ export function PublicWorkshopPage() {
   const verified = workshop.profile_verified_by_owner === 1 && !isDemo;
   const closed = new Set(workshop.weekly_holidays.map((d) => d.toLowerCase()));
   const address = workshop.address.replace(/\s*\([^)]*sample[^)]*\)/i, '');
-  const whatsapp = verified
-    ? buildWhatsAppUrl(workshop.whatsapp_phone || workshop.phone, `Assalam-o-Alaikum ${workshop.name}, I would like to ask about my car.`)
+  const whatsapp = verified || isDemo
+    ? buildWhatsAppUrl(workshop.whatsapp_phone || workshop.phone, `Assalam-o-Alaikum ${plainName(workshop.name)}, I would like to ask about my car.`)
     : null;
 
   return (
@@ -125,7 +125,7 @@ export function PublicWorkshopPage() {
           <section className="aw-board">
             <header>
               <h2>Rate list</h2>
-              <p>Labour only. Parts are added after a mechanic has looked at the car.{isDemo ? ' These are sample prices, not the workshop’s own.' : ''}</p>
+              <p>Labour only, and AC includes the gas. Parts are added after a mechanic has looked at the car.{isDemo ? ' These are market estimates for Multan. Ask the workshop for its own price.' : ''}</p>
             </header>
             <RateList title="Cars" services={services.filter((s) => s.vehicle_type !== 'motorcycle')} />
             <RateList title="Motorcycles" services={services.filter((s) => s.vehicle_type === 'motorcycle')} />
@@ -153,14 +153,14 @@ export function PublicWorkshopPage() {
         <section>
           <h2>Find us</h2>
           <address>{address}</address>
-          {verified ? <p><a href={`tel:${workshop.phone.replace(/[^+\d]/g, '')}`}>{workshop.phone}</a></p> : null}
+          {workshop.phone && (verified || isDemo) ? <p><a href={`tel:${workshop.phone.replace(/[^+\d]/g, '')}`}>{workshop.phone}</a></p> : null}
           <section className="aw-actions">
             {workshop.google_maps_url ? <Button label="Open in Google Maps" variant="primary" size="lg" href={workshop.google_maps_url} target="_blank" /> : null}
             {whatsapp ? <Button label="Message on WhatsApp" variant="secondary" size="lg" href={whatsapp} target="_blank" /> : null}
           </section>
         </section>
         <table className="aw-hours">
-          <caption>{isDemo ? 'Sample opening hours. Google Maps has the real ones.' : verified ? 'Opening hours' : 'Opening hours (not confirmed yet, please call first)'}</caption>
+          <caption>{verified || isDemo ? 'Opening hours' : 'Opening hours (not confirmed yet, please call first)'}</caption>
           <tbody>
             {DAYS.map((day) => {
               const slot = workshop.operating_hours[day.toLowerCase()];
@@ -179,7 +179,7 @@ export function PublicWorkshopPage() {
       <footer className="aw-foot">
         <p>
           {isDemo
-            ? 'This is a preview, not the workshop’s official site. Bookings here do not reach it. To visit, use the Google Maps link.'
+            ? 'This is a preview, not the workshop’s official site. Bookings here do not reach it. To visit, call or message the workshop.'
             : verified ? `${workshop.name}, ${workshop.city}` : 'The owner has not confirmed these details yet.'}
         </p>
         <Link to="/login">Staff sign in</Link>

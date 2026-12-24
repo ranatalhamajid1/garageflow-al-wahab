@@ -1,17 +1,14 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { nextOpeningLocal } from '../src/shared/time.js';
 import { createHostedDemo, DEMO_COOKIE } from '../src/server/demo/hostedDemo.js';
 
 type Demo = Awaited<ReturnType<typeof createHostedDemo>>;
 const previous = { env: process.env.NODE_ENV, demo: process.env.HOSTED_DEMO, secure: process.env.COOKIE_SECURE };
 let demo: Demo;
 
-const nextSlot = () => {
-  const d = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
-  if (d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() + 1);
-  d.setUTCHours(6, 0, 0, 0); // 11 am in Pakistan
-  return d.toISOString();
-};
+let workshop: { phone: string; operating_hours: Record<string, { open: string; close: string }>; weekly_holidays: string[] };
+const nextSlot = () => new Date(`${nextOpeningLocal(workshop.operating_hours, workshop.weekly_holidays)}:00+05:00`).toISOString();
 const visitor = async (target: Demo, ip: string) => {
   const agent = request.agent(target.app);
   await agent.get('/workshop').set('CF-Connecting-IP', ip);
@@ -34,6 +31,7 @@ beforeAll(async () => {
   process.env.HOSTED_DEMO = 'true';
   process.env.COOKIE_SECURE = 'false';
   demo = await createHostedDemo();
+  workshop = (await request(demo.app).get('/api/public/workshop')).body.workshop;
 });
 afterAll(() => {
   demo.close();
@@ -48,6 +46,9 @@ describe('hosted preview', () => {
     const res = await v.get('/api/public/workshop');
     expect(res.body.workshop.is_demo).toBe(1);
     expect(res.body.services.length).toBeGreaterThan(0);
+    expect(res.body.workshop.phone).toBe('+92 333 6191567');
+    expect(res.body.workshop.operating_hours.monday).toEqual({ open: '11:00', close: '21:00' });
+    expect(res.body.workshop.weekly_holidays).toEqual(['friday']);
     expect(demo.copies()).toBe(before);
   });
 

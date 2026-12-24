@@ -50,6 +50,29 @@ export const DEMO_USERS = [
   },
 ];
 
+/** Phone and hours as given by the project owner. Both public pages and the booking check use them. */
+const WORKSHOP_PHONE = '+92 333 6191567';
+const WORKSHOP_HOURS = JSON.stringify(
+  Object.fromEntries(
+    ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => [day, { open: '11:00', close: '21:00' }])
+  )
+);
+
+/**
+ * Labour rates in PKR, set no higher than the middle of published market ranges.
+ * Sources and ranges: docs/pilot/al-wahab/MARKET_RATES.md
+ */
+const RATE = {
+  oilService: 800,
+  bikeTuning: 700,
+  brakes: 2800,
+  scanAndThrottle: 1800,
+  acGas: 4000,
+  suspension: 3000,
+  alignment: 3000,
+  chainAndBrake: 600,
+} as const;
+
 export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
   const now = new Date();
   const todayStr = karachiDateString(now);
@@ -60,14 +83,14 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
         name, city, address, phone, whatsapp_phone, google_maps_url, email, tax_label, tax_rate_bps,
         currency, timezone, job_prefix, invoice_prefix, estimate_prefix,
         invoice_due_days, brand_tagline, supports_motorcycles, profile_verified_by_owner,
-        onboarding_completed, is_demo
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Powered by GarageFlow', 1, 1, 1, 1)`,
+        onboarding_completed, is_demo, operating_hours_json, weekly_holidays_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Powered by GarageFlow', 1, 1, 1, 1, ?, ?)`,
       [
         'Al Wahab Workshop (Demo)',
         'Multan',
         '5CMR+3HF, Railway Colony / Jalilabad Colony, Multan (Sample Demo Data)',
-        '0333-0000100',
-        '0333-0000100',
+        WORKSHOP_PHONE,
+        WORKSHOP_PHONE,
         'https://maps.app.goo.gl/sm1PARwYe7PqCiak9',
         'service@alwahab-demo.invalid',
         'PST',
@@ -78,6 +101,8 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
         'INV',
         'EST',
         7,
+        WORKSHOP_HOURS,
+        '["friday"]', // as on the workshop's Google Maps listing, 24 December 2026
       ]
     );
     const wId = Number(wRes.lastInsertRowid);
@@ -113,16 +138,16 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
     const bikeMechId = userIds['bike-tech@garageflow.demo'];
     const cashierId = userIds['cashier@garageflow.demo'];
 
-    // Services catalog (synthetic Al Wahab Multan sample rates)
+    // Services catalog (labour only, except AC which includes the gas)
     const servicesData = [
-      ['Periodic Engine Oil & Filter Service', 'Periodic Maintenance', 'car', 1800, 60, 'Full synthetic or mineral oil drain & OEM filter replacement'],
-      ['Motorcycle Tuning & Oil Change', 'Motorcycle Service', 'motorcycle', 750, 45, 'Spark plug, tappet, carburetor & 4T oil service'],
-      ['Front & Rear Brake Pad Overhaul', 'Brakes', 'car', 2500, 90, 'Pad replacement, rotor check & caliper cleaning'],
-      ['Computerized EFI Scanning & Throttle Clean', 'Diagnostics', 'car', 2200, 60, 'OBD-II fault code scan, sensor check & throttle body service'],
-      ['AC Gas Recharge & Condenser Flush', 'AC & Cooling', 'car', 3000, 90, 'Leak pressure test, vacuum & R-134a cooling service'],
-      ['Steering & Suspension Overhaul', 'Suspension', 'car', 3500, 120, 'Lower arm bushes, ball joints, shocks & steering rack inspection'],
-      ['Wheel Alignment & Balancing', 'Suspension', 'car', 2000, 60, 'Four-wheel camber, caster, toe alignment & wheel balance'],
-      ['Chain Sprocket & Drum Brake Service', 'Motorcycle Service', 'motorcycle', 900, 45, 'Chain adjustment, rear brake shoe cleaning & lubrication'],
+      ['Periodic Engine Oil & Filter Service', 'Periodic Maintenance', 'car', RATE.oilService, 60, 'Full synthetic or mineral oil drain & OEM filter replacement'],
+      ['Motorcycle Tuning & Oil Change', 'Motorcycle Service', 'motorcycle', RATE.bikeTuning, 45, 'Spark plug, tappet, carburetor & 4T oil service'],
+      ['Front & Rear Brake Pad Overhaul', 'Brakes', 'car', RATE.brakes, 90, 'Pads on all four wheels, rotor check & caliper cleaning'],
+      ['Computerized EFI Scanning & Throttle Clean', 'Diagnostics', 'car', RATE.scanAndThrottle, 60, 'OBD-II fault code scan, sensor check & throttle body service'],
+      ['AC Gas Recharge & Condenser Flush', 'AC & Cooling', 'car', RATE.acGas, 90, 'R-134a gas included, with leak pressure test and vacuum'],
+      ['Steering & Suspension Overhaul', 'Suspension', 'car', RATE.suspension, 120, 'Lower arm bushes, ball joints, shocks & steering rack inspection'],
+      ['Wheel Alignment & Balancing', 'Suspension', 'car', RATE.alignment, 60, 'Four-wheel camber, caster, toe alignment & wheel balance'],
+      ['Chain Sprocket & Drum Brake Service', 'Motorcycle Service', 'motorcycle', RATE.chainAndBrake, 45, 'Chain adjustment, rear brake shoe cleaning & lubrication'],
     ] as const;
 
     const serviceIds: number[] = [];
@@ -346,7 +371,7 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
     db.run(
       `INSERT INTO job_card_labour (job_card_id, service_id, description, hours, amount_paisa, created_by_user_id)
        VALUES (?, ?, 'Front & Rear Brake Pad Overhaul', 1.5, ?, ?)`,
-      [jc1, serviceIds[2], pkrToPaisa(2500), advisorId]
+      [jc1, serviceIds[2], pkrToPaisa(RATE.brakes), advisorId]
     );
     db.run(
       `INSERT INTO job_card_parts (
@@ -377,7 +402,7 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
     db.run(
       `INSERT INTO job_card_labour (job_card_id, service_id, description, hours, amount_paisa, created_by_user_id)
        VALUES (?, ?, 'Computerized EFI Scanning & Throttle Clean', 1, ?, ?)`,
-      [jc2, serviceIds[3], pkrToPaisa(2200), advisorId]
+      [jc2, serviceIds[3], pkrToPaisa(RATE.scanAndThrottle), advisorId]
     );
     db.run(
       `INSERT INTO job_card_parts (
@@ -386,7 +411,7 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
       ) VALUES (?, ?, 'FLT-SUZ-660', 'Suzuki Alto 660cc Air Filter', 1, ?, ?, ?, ?)`,
       [jc2, partIds[3], pkrToPaisa(950), pkrToPaisa(1450), pkrToPaisa(1450), advisorId]
     );
-    const est2Subtotal = pkrToPaisa(3650);
+    const est2Subtotal = pkrToPaisa(RATE.scanAndThrottle + 1450);
     const est2Tax = Math.round((est2Subtotal * 1600) / 10000);
     const est2Total = est2Subtotal + est2Tax;
     const est2Expiry = new Date(now.getTime() + 14 * 24 * 3600000).toISOString();
@@ -402,7 +427,7 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
           wId,
           jc2,
           hashToken('demo-approval-alto-2026'),
-          pkrToPaisa(2200),
+          pkrToPaisa(RATE.scanAndThrottle),
           pkrToPaisa(1450),
           est2Subtotal,
           est2Tax,
@@ -417,7 +442,7 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
       `INSERT INTO estimate_items (estimate_id, item_type, description, quantity, unit_price_paisa, line_total_paisa)
        VALUES (?, 'labour', 'Computerized EFI Scanning & Throttle Clean', 1, ?, ?),
               (?, 'part', 'Suzuki Alto 660cc Air Filter (FLT-SUZ-660)', 1, ?, ?)`,
-      [est2Id, pkrToPaisa(2200), pkrToPaisa(2200), est2Id, pkrToPaisa(1450), pkrToPaisa(1450)]
+      [est2Id, pkrToPaisa(RATE.scanAndThrottle), pkrToPaisa(RATE.scanAndThrottle), est2Id, pkrToPaisa(1450), pkrToPaisa(1450)]
     );
     db.run(
       `INSERT INTO job_card_events (job_card_id, event_type, description, actor_type, actor_name, actor_user_id)
@@ -513,7 +538,7 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
     db.run(
       `INSERT INTO job_card_labour (job_card_id, service_id, description, hours, amount_paisa, created_by_user_id)
        VALUES (?, ?, 'Periodic Engine Oil & Filter Service', 1, ?, ?)`,
-      [jc4, serviceIds[0], pkrToPaisa(1800), advisorId]
+      [jc4, serviceIds[0], pkrToPaisa(RATE.oilService), advisorId]
     );
     db.run(
       `INSERT INTO job_card_parts (
@@ -526,7 +551,7 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
         jc4, partIds[2], pkrToPaisa(1100), pkrToPaisa(1650), pkrToPaisa(1650), advisorId,
       ]
     );
-    const inv4Sub = pkrToPaisa(11850);
+    const inv4Sub = pkrToPaisa(RATE.oilService + 10050);
     const inv4Tax = Math.round((inv4Sub * 1600) / 10000);
     const inv4Total = inv4Sub + inv4Tax;
     const inv4Id = Number(
@@ -543,7 +568,7 @@ export async function seedDemoDatabase(db: DatabaseDriver): Promise<number> {
           customerIds[0],
           addDaysToDateString(todayStr, -5),
           addDaysToDateString(todayStr, 2),
-          pkrToPaisa(1800),
+          pkrToPaisa(RATE.oilService),
           pkrToPaisa(10050),
           inv4Sub,
           inv4Tax,

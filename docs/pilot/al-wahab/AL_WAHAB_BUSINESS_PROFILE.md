@@ -14,8 +14,8 @@ The following details were gathered from the owner-supplied Google Maps referenc
 | **Business Name** | Al Wahab Workshop / Al Wahab Auto Motor Workshop | Pending owner confirmation |
 | **City / Province** | Multan, Punjab | Preliminary |
 | **Address / Area** | `5CMR+3HF`, Railway Colony / Jalilabad Colony, Multan | Pending owner confirmation |
-| **Listed Phone** | `0333 6191567` | Pending owner confirmation (not auto-published) |
-| **Business Hours & Weekly Holiday** | Not confirmed | Must be entered & confirmed in `/setup` or **Settings** |
+| **Listed Phone** | `+92 333 6191567` | Given by the project owner on 24 December 2026; matches the Google Maps listing |
+| **Business Hours & Weekly Holiday** | 11 am to 9 pm, closed on Friday | Hours given by the project owner on 24 December 2026. The Google Maps listing says 9 am to 8 pm, and is the source for Friday |
 | **Motorcycle Repairs** | Not confirmed | Confirm `supports_motorcycles` toggle in **Settings** |
 | **Workshop Logo** | None verified on file | Uses clean text branding (`Al Wahab Workshop · Powered by GarageFlow`) until owner supplies an official logo |
 | **Staff Roles & Bay Capacity** | Not confirmed | Owner sets actual staff accounts & `max_concurrent_bookings` |

@@ -139,7 +139,7 @@ When running in `development` mode with `ALLOW_DEMO_MODE=true`, the seeded works
 - Private copies have a size limit, are kept to 30 at a time, and are deleted after 45 idle minutes and on shutdown.
 - Owner set-up is closed, requests are limited per address, and `DATABASE_PATH` is never read.
 
-The pages say that prices and hours are samples and that bookings do not reach the workshop. The owner still has to confirm the real details, as described in the [business profile](docs/pilot/al-wahab/AL_WAHAB_BUSINESS_PROFILE.md).
+The phone number and opening hours are the workshop's. The rates are market estimates with their sources in [MARKET_RATES.md](docs/pilot/al-wahab/MARKET_RATES.md), and the page says so. Bookings do not reach the workshop. Anything still open is listed in the [business profile](docs/pilot/al-wahab/AL_WAHAB_BUSINESS_PROFILE.md).
 
 ---
 
