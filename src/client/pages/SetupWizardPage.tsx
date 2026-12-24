@@ -17,7 +17,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { CheckCircle2, Plus, Trash2, Wrench } from 'lucide-react';
 import { ApiClientError, api } from '../lib/api.js';
 import { useAuth } from '../lib/auth.js';
-import { BrushstrokeRule, ParticleHeaderBanner } from '../components/MotionPrimitives.js';
+import { BoardHeader } from '../components/MotionPrimitives.js';
 import { LoadingPanel } from '../components/PageHeader.js';
 
 const WEEKDAYS = [
@@ -305,16 +305,15 @@ export function SetupWizardPage() {
   return (
     <VStack padding={4} minHeight="100dvh" hAlign="center" className="gf-grain-reveal">
       <VStack gap={4} width="100%" maxWidth={780}>
-        <ParticleHeaderBanner padding={4}>
+        <BoardHeader padding={4}>
           <HStack gap={2} vAlign="center">
             <Wrench size={20} />
             <Heading level={1}>GarageFlow Workshop Onboarding</Heading>
           </HStack>
-          <BrushstrokeRule width={200} />
           <Text type="supporting" color="secondary">
             Step {step} of 4 — Configure your real workshop profile, owner account, operating hours, and starter catalog.
           </Text>
-        </ParticleHeaderBanner>
+        </BoardHeader>
 
         <Grid columns={{ minWidth: 140, max: 4 }} gap={2}>
           {[

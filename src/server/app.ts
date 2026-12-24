@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import cookieParser from 'cookie-parser';
-import express, { type NextFunction, type Request, type Response } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import express, { type NextFunction, type Request, type RequestHandler, type Response } from 'express';
+import { rateLimit as createRateLimit, type Options as RateLimitOptions } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { BackupServiceOptions } from './backup/backupService.js';
 import type { DatabaseDriver } from './db/driver.js';
@@ -44,6 +44,8 @@ export interface CreateAppOptions {
   apiRateLimitMax?: number;
   staticClientDir?: string;
   backupOptions?: BackupServiceOptions;
+  /** The hosted preview counts requests itself, across all visitors' copies. */
+  skipRateLimits?: boolean;
 }
 
 export function createApp(db: DatabaseDriver, options: CreateAppOptions = {}) {
@@ -80,6 +82,9 @@ export function createApp(db: DatabaseDriver, options: CreateAppOptions = {}) {
   app.use(createMaintenanceMiddleware(db));
   app.use(createCsrfMiddleware());
   app.use(attachSession(db));
+
+  const rateLimit = (limits: Partial<RateLimitOptions>): RequestHandler =>
+    options.skipRateLimits ? (_req, _res, next) => next() : createRateLimit(limits);
 
   const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -204,6 +209,7 @@ export function createApp(db: DatabaseDriver, options: CreateAppOptions = {}) {
   // In production, serve built Vite SPA if present
   const clientDir = options.staticClientDir ?? path.resolve(process.cwd(), 'dist', 'client');
   if (fs.existsSync(clientDir) && fs.existsSync(path.join(clientDir, 'index.html'))) {
+    app.use('/assets', express.static(path.join(clientDir, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
     app.use(express.static(clientDir));
     app.use((req, res, next) => {
       if (req.method !== 'GET' || req.path.startsWith('/api')) {

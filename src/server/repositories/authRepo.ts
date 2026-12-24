@@ -1,5 +1,5 @@
 import type { AuthUser, UserRole } from '../../shared/types.js';
-import { isProduction } from '../config.js';
+import { isDemoModeAllowed } from '../config.js';
 import { generateRandomToken, hashPassword, hashToken, verifyPassword } from '../crypto.js';
 import type { DatabaseDriver } from '../db/driver.js';
 import { AppError } from '../errors.js';
@@ -66,7 +66,7 @@ export function createAuthRepo(db: DatabaseDriver) {
       if (!user || user.is_active !== 1) {
         return null;
       }
-      if (isProduction() && user.is_demo === 1) {
+      if (!isDemoModeAllowed() && user.is_demo === 1) {
         return null;
       }
       if (!verifyPassword(password, user.password_hash)) {
@@ -119,7 +119,7 @@ export function createAuthRepo(db: DatabaseDriver) {
       if (!row || row.revoked_at !== null || row.is_active !== 1) {
         return null;
       }
-      if (isProduction() && row.is_demo === 1) {
+      if (!isDemoModeAllowed() && row.is_demo === 1) {
         return null;
       }
       if (new Date(row.expires_at).getTime() <= Date.now()) {

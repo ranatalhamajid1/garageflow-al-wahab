@@ -220,7 +220,7 @@ export function WorkshopLayout() {
     <Wrench size={18} />
   );
 
-  const displayName = workshop?.name ? workshop.name.split('—')[0].trim() : 'Al Wahab Workshop';
+  const displayName = workshop?.name ? workshop.name.split('—')[0].replace(/\s*\(demo\)/i, '').trim() : 'Al Wahab Workshop';
   const tagline = workshop?.brand_tagline || 'Powered by GarageFlow';
 
   const sideNavNode = (
@@ -228,8 +228,8 @@ export function WorkshopLayout() {
       collapsible
       header={
         <SideNavHeading
-          heading={workshop?.name ?? 'Al Wahab Workshop'}
-          subheading={`${tagline}${workshop?.city ? ` · ${workshop.city}` : ''}`}
+          heading={displayName}
+          subheading={workshop?.city ?? tagline}
           headingHref="/"
           icon={brandIcon}
         />
@@ -294,7 +294,7 @@ export function WorkshopLayout() {
       <Banner
         status="info"
         container="section"
-        title={`${workshop.name} (${workshop.city}) — Sample demo records only.`}
+        title="This is a preview with sample records. Your changes stay in your own copy and are deleted later."
       />
     ) : workshop && workshop.profile_verified_by_owner === 0 ? (
       <Banner
@@ -327,11 +327,11 @@ export function WorkshopLayout() {
           label="Workshop Top Navigation"
           heading={
             <Text type="label" weight="semibold" maxLines={1} textWrap="nowrap">
-              {displayName} · {tagline}
+              {displayName}
             </Text>
           }
           endContent={
-            <HStack gap={2} vAlign="center" wrap="nowrap">
+            <HStack gap={2} vAlign="center" wrap="nowrap" className="gf-top-links">
               <Button
                 label={lang === 'en' ? 'اردو / UR' : 'English / EN'}
                 size="sm"

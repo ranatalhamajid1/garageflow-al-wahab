@@ -59,5 +59,7 @@ Key invariants enforced at both repository and SQL `CHECK` constraint levels:
 ## 5. Frontend Design System & Mobile Architecture
 
 - **Astryx Primary System:** All layout, typography, tables, drawers, dialogs, forms, and navigation use `@astryxdesign/core` primitives inside `<Theme theme={garageflowTheme} mode="light">`.
-- **Custom Theme (`src/client/theme/garageflow.ts`):** Extends `@astryxdesign/theme-neutral` with warm neutral workshop ground (`#F6F5F1`), white surfaces (`#FFFFFF`), graphite typography (`#181A1F`), hairline borders (`#DFDCD4`), and restrained safety-orange accent (`#D9531E`), compiled via `npx astryx theme build`.
+- **Custom Theme (`src/client/theme/garageflow.ts`):** Extends `@astryxdesign/theme-neutral` with the colours of the workshop's own board: sign blue (`#0B4EA2`), kerb yellow (`#FFC91F`), red (`#C8201E`) and shed grey (`#E6ECF2`). Fonts are Barlow and Barlow Condensed. Compiled via `npx astryx theme build`.
+- **Customer Pages (`src/client/styles/public.css`):** The painted sign, roller shutter, job card paper and key board are drawn for this workshop, so they use their own markup. Buttons and form fields are still Astryx components, and colours come from theme tokens.
+- **Engine (`src/client/engine`):** `model.ts` holds the movement as plain, tested sums (firing order 1, 3, 4, 2). `draw.ts` paints one frame on a canvas. `EngineView.tsx` runs it, and stops when it is off screen or when reduced motion is asked for.
 - **Mobile & Print:** `viewport-fit=cover`, `overflow-x: clip`, `>= 16px` touch input sizing on coarse/mobile viewports, `>= 44px` mobile tap targets, horizontal scroll safety for wide data tables, `prefers-reduced-motion: reduce`, and `@media print` rules for A4 job cards and invoice receipts.
