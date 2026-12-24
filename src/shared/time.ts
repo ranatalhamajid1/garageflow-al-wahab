@@ -93,6 +93,25 @@ export function addDaysToDateString(dateStr: string, days: number): string {
 }
 
 /**
+ * The first opening time from tomorrow on, as a `YYYY-MM-DDTHH:mm` value in Asia/Karachi.
+ * Falls back to 11:00 tomorrow when no day is open.
+ */
+export function nextOpeningLocal(
+  hours: Record<string, { open: string; close: string }>,
+  closedDays: readonly string[],
+  now: Date = new Date()
+): string {
+  const today = karachiDateString(now);
+  for (let i = 1; i <= 7; i += 1) {
+    const date = addDaysToDateString(today, i);
+    const { weekday } = karachiWeekdayAndMinutes(new Date(`${date}T12:00:00.000+05:00`));
+    const slot = hours[weekday];
+    if (slot && !closedDays.includes(weekday)) return `${date}T${slot.open}`;
+  }
+  return `${addDaysToDateString(today, 1)}T11:00`;
+}
+
+/**
  * Normalizes Pakistani phone numbers into international digits for wa.me links.
  * E.g. 0300-1234567 -> 923001234567, +92 300 1234567 -> 923001234567.
  */

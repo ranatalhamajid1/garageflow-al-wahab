@@ -10,6 +10,7 @@ import {
   buildWhatsAppUrl,
   karachiDateString,
   karachiDayBoundsUtc,
+  nextOpeningLocal,
   normalizePakistanPhoneForWhatsApp,
 } from '../src/shared/time.js';
 
@@ -62,6 +63,17 @@ describe('Asia/Karachi timezone and Pakistani WhatsApp links', () => {
     const bounds = karachiDayBoundsUtc('2026-06-16');
     expect(bounds.startIso).toBe('2026-06-15T19:00:00.000Z');
     expect(bounds.endIso).toBe('2026-06-16T18:59:59.999Z');
+  });
+
+  it('offers the first open day and skips the day off', () => {
+    const slot = { open: '11:00', close: '21:00' };
+    const hours = Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((d) => [d, slot]));
+    const thursday = new Date('2026-12-24T10:00:00.000Z');
+    expect(nextOpeningLocal(hours, ['friday'], thursday)).toBe('2026-12-26T11:00');
+    expect(nextOpeningLocal(hours, [], thursday)).toBe('2026-12-25T11:00');
+    // 20:00 UTC is already the next day in Pakistan
+    expect(nextOpeningLocal(hours, [], new Date('2026-12-24T20:00:00.000Z'))).toBe('2026-12-26T11:00');
+    expect(nextOpeningLocal({}, [], thursday)).toBe('2026-12-25T11:00');
   });
 
   it('normalizes Pakistani phone numbers into wa.me links', () => {
